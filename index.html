@@ -4,87 +4,167 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Giappone · I nostri risparmi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{--bg:#fff6f4;--card:#ffffff;--ink:#2b2226;--muted:#8a7a80;--red:#c8102e;--pink:#f6c3cd;--line:#f1e1e4}
-@media (prefers-color-scheme:dark){:root{--bg:#1b1417;--card:#271d21;--ink:#f7ebef;--muted:#b9a1a9;--red:#ef4b66;--pink:#6b3a47;--line:#3a2a30}}
+:root{--ink:#3a2e33;--red:#d0475d;--yel:#f8e2a6;--pink:#ffc1d3;--paper:#fff6f4;--blue:#dce9f3;--bang:"Bangers","Impact","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:20px 16px 48px}
-main{max-width:640px;margin:0 auto;display:grid;gap:16px}
-h1{margin:0;font-size:1.5rem;text-align:center}
-h1 small{display:block;color:var(--muted);font-weight:400;font-size:.9rem;margin-top:4px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 6px 24px rgba(200,16,46,.07)}
-.hero{text-align:center}
-.ringbox{position:relative;width:200px;height:200px;margin:0 auto 8px}
-.ringbox svg{transform:rotate(-90deg)}
-.ringbox .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#total{font-size:1.9rem;font-weight:700;color:var(--red)}
-#goal{color:var(--muted);font-size:.9rem}
-#pct{font-size:.85rem;margin-top:2px}
-#ring{transition:stroke-dashoffset 1.2s ease}
-.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
-.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.85rem}
-#info{margin-top:12px;color:var(--muted);font-size:.9rem}
-h2{margin:0 0 12px;font-size:1.05rem}
-.chartwrap{position:relative;height:260px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-input,button{font:inherit;border-radius:12px;border:1px solid var(--line);padding:11px 12px;background:var(--bg);color:var(--ink);width:100%}
-button{background:var(--red);color:#fff;border:0;font-weight:600;cursor:pointer;margin-top:10px}
-button:disabled{opacity:.6}
+body{margin:0;color:var(--ink);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;font-weight:500;padding:22px 14px 50px;
+ background-color:var(--paper);background-image:radial-gradient(rgba(208,71,93,.08) 1.3px,transparent 1.6px);background-size:12px 12px}
+main{max-width:640px;margin:0 auto;display:grid;gap:30px}
+.sk{position:absolute;width:46px;height:46px;animation:spin 26s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+header{position:relative;text-align:center;padding:6px 0 0}
+header .t{width:64px;height:52px;position:absolute;top:6px}
+header .t.l{left:4px}header .t.r{right:4px;transform:scaleX(-1)}
+h1{margin:0;font-family:var(--bang);font-weight:400;font-size:3.6rem;letter-spacing:3px;color:var(--red);line-height:1;text-shadow:3px 3px 0 var(--pink)}
+.rib{display:inline-block;margin-top:10px;background:var(--ink);color:#fff;padding:4px 18px;transform:skewX(-12deg);font-weight:800;font-size:.85rem;letter-spacing:1px}
+.rib span{display:inline-block;transform:skewX(12deg)}
+.panel{position:relative;background:#fff;border:3px solid var(--ink);border-radius:10px;box-shadow:5px 5px 0 #efb9c4;padding:26px 18px 18px}
+.tag{position:absolute;top:-16px;left:14px;background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:6px;padding:2px 14px;transform:skewX(-10deg) rotate(-1deg);font-family:var(--bang);letter-spacing:2px;font-size:1.15rem}
+.hero{overflow:hidden;text-align:center;background:#fff}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 62%,rgba(208,71,93,.06) 0 1.2deg,transparent 1.2deg 7deg)}
+.hero>*{position:relative}
+.fuji{width:100%;max-width:380px;display:block;margin:0 auto}
+#fuji-fill{transform:translateY(142px);transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.badge{position:absolute!important;top:8px;right:6px;width:104px;height:104px;transform:rotate(10deg)}
+.burst{position:absolute;inset:0;background:var(--ink)}
+.burst.in{inset:7px;background:var(--yel);display:flex;align-items:center;justify-content:center;font-family:var(--bang);font-size:1.6rem;transform:rotate(-8deg)}
+#total{font-family:var(--bang);font-size:3.2rem;color:var(--red);text-shadow:3px 3px 0 var(--pink);line-height:1;margin-top:4px}
+#goal{font-weight:800;margin-top:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.chip{background:var(--yel);border:2px solid var(--ink);box-shadow:2px 2px 0 #efb9c4;padding:3px 12px;font-weight:800;font-size:.85rem}
+.chip:nth-child(even){background:var(--pink)}
+#info{margin-top:12px;font-weight:800;font-size:.9rem}
+.say{display:flex;align-items:center;gap:12px}
+.say svg{width:80px;height:80px;flex:none}
+.bubble{position:relative;flex:1;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:10px 14px;font-weight:800}
+.bubble::before{content:"";position:absolute;left:-14px;top:24px;border:8px solid transparent;border-right:14px solid var(--ink);border-left:0}
+.bubble::after{content:"";position:absolute;left:-9px;top:26px;border:6px solid transparent;border-right:11px solid #fff;border-left:0}
+.chartwrap{height:260px;background-image:radial-gradient(rgba(208,71,93,.07) 1.2px,transparent 1.5px);background-size:10px 10px;border:2px solid var(--ink);border-radius:8px}
+#photo{padding:0;overflow:hidden}
+#photo img{display:block;width:100%;height:190px;object-fit:cover;filter:contrast(1) saturate(.95)}
+#photo::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(208,71,93,.1) 1.2px,transparent 1.5px);background-size:6px 6px;pointer-events:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .full{grid-column:1/-1}
-#msg{min-height:1.2em;margin-top:8px;font-size:.9rem;color:var(--muted);text-align:center}
-ul{list-style:none;margin:0;padding:0}
-li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}
-li:last-child{border:0}
-li span{color:var(--muted)}
+input{font:inherit;font-weight:800;width:100%;border:2px solid var(--ink);border-radius:10px;padding:11px;background:#fff;box-shadow:3px 3px 0 #efb9c4}
+button{font-family:var(--bang);letter-spacing:2px;width:100%;background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 #efb9c4;font-size:1.5rem;padding:9px;margin-top:16px;cursor:pointer}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #efb9c4}
+button:disabled{opacity:.6}
+#replay{background:var(--yel);color:var(--ink);font-size:1.15rem;margin-top:12px}
+#msg{min-height:1.2em;margin-top:10px;font-weight:800;font-size:.9rem;text-align:center}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{display:flex;justify-content:space-between;gap:10px;align-items:center;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;background:var(--paper);font-size:.9rem}
+li small{color:#555;font-weight:500}
+li b{font-family:var(--bang);font-size:1.35rem;color:var(--red);letter-spacing:1px}
+footer{text-align:center;font-family:var(--bang);letter-spacing:2px;font-size:1.2rem}
+/* FESTA */
+#fest{position:fixed;inset:0;z-index:100;display:none;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 100%,#5a3a6e,#241a3a 75%)}
+#fest.on{display:block}
+#fest::before{content:"";position:absolute;inset:-20%;background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(255,255,255,.05) 0 1.5deg,transparent 1.5deg 8deg);animation:spin 40s linear infinite}
+#fx{position:absolute;inset:0;z-index:1}
+.sun{position:absolute;left:50%;bottom:-150px;width:340px;height:340px;margin-left:-170px;border-radius:50%;background:var(--red);border:6px solid var(--ink);box-shadow:0 0 80px 20px rgba(208,71,93,.45);transform:translateY(100%);animation:rise 3s .2s ease-out forwards}
+@keyframes rise{to{transform:translateY(0)}}
+.fin{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+.big{position:relative;width:min(78vw,340px);height:min(78vw,340px);animation:pop 2.2s ease-in-out infinite alternate}
+@keyframes pop{from{transform:scale(.97)}to{transform:scale(1.03)}}
+.big .burst.in{inset:12px;font-size:min(14vw,4rem);line-height:1.05;flex-direction:column;color:var(--ink);transform:none;-webkit-text-stroke:0}
+.big .burst.in small{font-size:1.1rem;letter-spacing:2px;color:var(--red);margin-top:6px}
+.fin .rib{font-size:1.1rem;background:var(--red);border:3px solid #fff}
+.fin .hint{color:#fff;opacity:.8;font-size:.8rem;font-weight:800}
+.tor{position:absolute;bottom:0;left:50%;width:210px;height:170px;margin-left:-105px;z-index:2}
+@media(max-width:420px){h1{font-size:2.8rem}header .t{width:46px}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="sk" viewBox="-20 -20 40 40"><g fill="#ffc1d3" stroke="#3a2e33" stroke-width="2"><ellipse cx="0" cy="-10" rx="7" ry="10"/><ellipse cx="0" cy="-10" rx="7" ry="10" transform="rotate(72)"/><ellipse cx="0" cy="-10" rx="7" ry="10" transform="rotate(144)"/><ellipse cx="0" cy="-10" rx="7" ry="10" transform="rotate(216)"/><ellipse cx="0" cy="-10" rx="7" ry="10" transform="rotate(288)"/></g><circle r="3.5" fill="#f8e2a6" stroke="#3a2e33" stroke-width="1.5"/></symbol>
+ <symbol id="tor" viewBox="0 0 100 80"><g fill="#d0475d" stroke="#3a2e33" stroke-width="3.5" stroke-linejoin="round"><rect x="23" y="26" width="9" height="52"/><rect x="68" y="26" width="9" height="52"/><rect x="16" y="32" width="68" height="8"/><path d="M3 12Q50 2 97 12L92 24Q50 15 8 24Z"/></g></symbol>
+</defs></svg>
+
 <main>
-  <h1>🗾 Giappone<small id="sub">I nostri risparmi per il viaggio</small></h1>
+<header>
+  <svg class="t l"><use href="#tor"/></svg><svg class="t r"><use href="#tor"/></svg>
+  <svg class="sk" style="left:22%;top:-8px"><use href="#sk"/></svg>
+  <svg class="sk" style="right:20%;top:34px;width:32px;height:32px;animation-duration:34s"><use href="#sk"/></svg>
+  <h1>GIAPPONE!</h1>
+  <div class="rib"><span>日本 · NIHON · I nostri risparmi</span></div>
+</header>
 
-  <section class="card hero">
-    <div class="ringbox">
-      <svg width="200" height="200" viewBox="0 0 200 200">
-        <circle cx="100" cy="100" r="80" fill="none" stroke="var(--pink)" stroke-width="18" opacity=".45"/>
-        <circle id="ring" cx="100" cy="100" r="80" fill="none" stroke="var(--red)" stroke-width="18" stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="502.65"/>
-      </svg>
-      <div class="c"><div id="total">€0</div><div id="goal">su €0</div><div id="pct">0%</div></div>
-    </div>
-    <div class="chips" id="who"></div>
-    <div id="info"></div>
-  </section>
+<section class="panel" id="photo" hidden><span class="tag">旅 VIAGGIO</span><img id="photoimg" alt="Giappone"></section>
 
-  <section class="card">
-    <h2>Come stiamo crescendo</h2>
-    <div class="chartwrap"><canvas id="chart"></canvas></div>
-  </section>
+<section class="panel hero">
+  <span class="tag">貯金 SCALIAMO IL FUJI</span>
+  <div class="badge"><div class="burst"></div><div class="burst in"><span id="pct">0%</span></div></div>
+  <svg class="fuji" viewBox="0 0 300 200">
+    <defs><clipPath id="fc"><path d="M12 190C70 150 112 74 130 52Q150 44 170 52C188 74 230 150 288 190Z"/></clipPath></defs>
+    <circle cx="228" cy="62" r="30" fill="#d0475d" stroke="#3a2e33" stroke-width="4"/>
+    <g fill="#fff" stroke="#3a2e33" stroke-width="3"><ellipse cx="50" cy="52" rx="28" ry="11"/><ellipse cx="72" cy="44" rx="18" ry="10"/><ellipse cx="248" cy="120" rx="26" ry="9"/></g>
+    <g clip-path="url(#fc)"><rect width="300" height="200" fill="#dce9f3"/><rect id="fuji-fill" x="0" y="48" width="300" height="146" fill="#d0475d"/><path d="M0 100H300M0 130H300M0 160H300" stroke="#3a2e33" stroke-opacity=".12" stroke-width="2"/></g>
+    <path d="M12 190C70 150 112 74 130 52Q150 44 170 52C188 74 230 150 288 190Z" fill="none" stroke="#3a2e33" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M150 48V20" stroke="#3a2e33" stroke-width="3"/><path d="M150 20h24l-6 7 6 7h-24z" fill="#f8e2a6" stroke="#3a2e33" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M0 190H300" stroke="#3a2e33" stroke-width="5"/>
+  </svg>
+  <div id="total">€0</div><div id="goal">su €0</div>
+  <div class="chips" id="who"></div>
+  <div id="info"></div>
+  <button id="replay" hidden>🎆 Rivedi la festa!</button>
+</section>
 
-  <section class="card">
-    <h2>Aggiungi un risparmio</h2>
-    <div class="row">
-      <input id="importo" type="number" inputmode="decimal" placeholder="Importo €" step="0.01">
-      <input id="chi" type="text" placeholder="Chi sei?">
-      <input id="data" type="date" class="full">
-      <input id="nota" type="text" placeholder="Nota (facoltativa)" class="full">
-      <input id="pin" type="password" placeholder="PIN" class="full">
-    </div>
-    <button id="btn">Aggiungi 🌸</button>
-    <div id="msg"></div>
-  </section>
+<section class="panel">
+  <div class="say">
+    <svg viewBox="0 0 80 80"><path d="M12 36L16 8L36 22ZM68 36L64 8L44 22Z" fill="#fff" stroke="#3a2e33" stroke-width="3" stroke-linejoin="round"/><ellipse cx="40" cy="46" rx="29" ry="25" fill="#fff" stroke="#3a2e33" stroke-width="3"/><path d="M26 42q4-6 8 0M46 42q4-6 8 0" stroke="#3a2e33" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="23" cy="52" r="4" fill="#ffc1d3"/><circle cx="57" cy="52" r="4" fill="#ffc1d3"/><path d="M37 49l3 3 3-3z" fill="#3a2e33"/><path d="M34 55q3 3 6 0q3 3 6 0" stroke="#3a2e33" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M18 65Q40 78 62 65" stroke="#d0475d" stroke-width="5" fill="none"/><circle cx="40" cy="73" r="4" fill="#f8e2a6" stroke="#3a2e33" stroke-width="2"/></svg>
+    <div class="bubble" id="say">…</div>
+  </div>
+</section>
 
-  <section class="card">
-    <h2>Ultimi inserimenti</h2>
-    <ul id="list"></ul>
-  </section>
+<section class="panel">
+  <span class="tag">グラフ LA SALITA</span>
+  <div class="chartwrap"><canvas id="chart"></canvas></div>
+</section>
+
+<section class="panel">
+  <span class="tag">追加 AGGIUNGI</span>
+  <div class="row">
+    <input id="importo" type="number" inputmode="decimal" placeholder="Importo €" step="0.01">
+    <input id="chi" type="text" placeholder="Chi sei?">
+    <input id="data" type="date" class="full">
+    <input id="nota" type="text" placeholder="Nota (facoltativa)" class="full">
+    <input id="pin" type="password" placeholder="PIN" class="full">
+  </div>
+  <button id="btn">AGGIUNGI! 🌸</button>
+  <div id="msg"></div>
+</section>
+
+<section class="panel">
+  <span class="tag">履歴 ULTIMI</span>
+  <ul id="list"></ul>
+</section>
+
+<footer>頑張って! GANBATTE!</footer>
 </main>
+
+<div id="fest">
+  <canvas id="fx"></canvas>
+  <div class="sun"></div>
+  <svg class="tor"><use href="#tor"/></svg>
+  <div class="fin">
+    <div class="big"><div class="burst"></div><div class="burst in">やったー！<small>YATTA!</small></div></div>
+    <div class="rib"><span>OBIETTIVO RAGGIUNTO!</span></div>
+    <div class="rib" style="background:var(--yel);color:var(--ink);border-color:var(--ink)"><span>日本へ行こう！</span></div>
+    <div class="hint">tocca per chiudere</div>
+  </div>
+</div>
 
 <script>
 // ====== DA MODIFICARE ======
 const CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbxYHaFbgJ9o3U_Mvwwgk-0qdFBSlwetROlKk2I3b5TXRcpbSjuSEpOBwSGhTeHPbt4/exec",
   GOAL: 6000,              // obiettivo in euro
-  TRIP_DATE: "2027-12-23"  // data di partenza (AAAA-MM-GG), oppure "" per nasconderla
+  TRIP_DATE: "2027-12-23", // data di partenza (AAAA-MM-GG), oppure "" per nasconderla
+  HERO_IMG: ""             // facoltativo: nome di una tua foto caricata su GitHub, es. "giappone.jpg"
 };
 // ===========================
 
@@ -92,8 +172,13 @@ const $ = id => document.getElementById(id);
 const eur = n => Number(n).toLocaleString("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = d => new Date(d+"T00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"});
-let rows = [], chart;
+let rows = [], chart, raf, petals = [], sparks = [], last = 0, sparkT = 0, shown = false;
 
+// forma a stella dei "burst" manga
+(function(){const n=14,p=[];for(let i=0;i<n*2;i++){const a=Math.PI*i/n,r=i%2?38:50;p.push((50+r*Math.cos(a)).toFixed(1)+"% "+(50+r*Math.sin(a)).toFixed(1)+"%")}
+document.querySelectorAll(".burst").forEach(e=>e.style.clipPath="polygon("+p.join(",")+")")})();
+
+if (CONFIG.HERO_IMG) { $("photoimg").src = CONFIG.HERO_IMG; $("photo").hidden = false; }
 $("data").value = new Date().toISOString().slice(0,10);
 try { $("chi").value = localStorage.getItem("chi") || ""; $("pin").value = localStorage.getItem("pin") || ""; } catch(e){}
 
@@ -105,20 +190,30 @@ async function load(){
   render();
 }
 
+function sayFor(p){
+  if (p >= 1) return "やったー！ Obiettivo raggiunto! Prepariamo le valigie! 🎒";
+  if (p >= .75) return "Ci siamo quasi! Il Giappone ci aspetta! 🏯";
+  if (p >= .5) return "Oltre la metà! Sento già il profumo del ramen 🍜";
+  if (p >= .25) return "Stiamo salendo sul Fuji, non mollate! 🗻";
+  if (p > 0) return "Ottimo inizio! Ganbatte! 頑張って！";
+  return "Si parte da zero. Ogni euro conta! にゃ～";
+}
+
 function render(){
   const total = rows.reduce((s,r)=>s+Number(r.importo),0);
   const p = Math.min(total/CONFIG.GOAL,1);
   $("total").textContent = eur(total);
-  $("goal").textContent = "su " + eur(CONFIG.GOAL);
-  $("pct").textContent = Math.round(p*100) + "% raggiunto";
-  $("ring").style.strokeDashoffset = 502.65*(1-p);
+  $("goal").textContent = "su " + eur(CONFIG.GOAL) + " · 貯金中";
+  $("pct").textContent = Math.round(p*100) + "%";
+  $("fuji-fill").style.transform = "translateY(" + (142*(1-p)) + "px)";
+  $("say").textContent = sayFor(p);
 
   const by = {};
   rows.forEach(r => by[r.chi||"?"] = (by[r.chi||"?"]||0) + Number(r.importo));
   $("who").innerHTML = Object.entries(by).map(([k,v])=>`<span class="chip">${esc(k)} · ${eur(v)}</span>`).join("");
 
-  let info = "";
   const left = Math.max(CONFIG.GOAL-total,0);
+  let info = "";
   if (left === 0) info = "🎉 Obiettivo raggiunto! Si parte!";
   else if (CONFIG.TRIP_DATE) {
     const days = Math.ceil((new Date(CONFIG.TRIP_DATE+"T00:00")-new Date())/86400000);
@@ -132,25 +227,59 @@ function render(){
   const sorted = [...rows].sort((a,b)=>a.data.localeCompare(b.data));
   let acc = 0; const labels = [], vals = [];
   sorted.forEach(r=>{ acc += Number(r.importo); labels.push(fmt(r.data)); vals.push(acc); });
-  const css = getComputedStyle(document.documentElement);
-  const red = css.getPropertyValue("--red").trim(), muted = css.getPropertyValue("--muted").trim(), line = css.getPropertyValue("--line").trim();
   const g = $("chart").getContext("2d").createLinearGradient(0,0,0,260);
-  g.addColorStop(0, red+"66"); g.addColorStop(1, red+"05");
+  g.addColorStop(0,"rgba(208,71,93,.3)"); g.addColorStop(1,"rgba(208,71,93,0)");
+  Chart.defaults.font.family = "'M PLUS Rounded 1c',sans-serif"; Chart.defaults.font.weight = 800; Chart.defaults.color = "#3a2e33";
   if (chart) chart.destroy();
   chart = new Chart($("chart"), {
     type:"line",
     data:{ labels, datasets:[
-      { data:vals, borderColor:red, backgroundColor:g, fill:true, tension:.35, borderWidth:3, pointRadius:4, pointBackgroundColor:red },
-      { data:labels.map(()=>CONFIG.GOAL), borderColor:muted, borderDash:[6,6], borderWidth:1.5, pointRadius:0 }
+      { data:vals, borderColor:"#3a2e33", backgroundColor:g, fill:true, tension:.25, borderWidth:3, pointRadius:6, pointStyle:"rectRot", pointBackgroundColor:"#f8e2a6", pointBorderColor:"#3a2e33", pointBorderWidth:2 },
+      { data:labels.map(()=>CONFIG.GOAL), borderColor:"#d0475d", borderDash:[10,6], borderWidth:3, pointRadius:0 }
     ]},
     options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>eur(c.parsed.y)}}},
-      scales:{ y:{min:0, suggestedMax:CONFIG.GOAL, ticks:{color:muted, callback:v=>"€"+v}, grid:{color:line}}, x:{ticks:{color:muted}, grid:{display:false}} } }
+      scales:{ y:{min:0, suggestedMax:CONFIG.GOAL, ticks:{callback:v=>"€"+v}, grid:{color:"rgba(58,46,51,.1)"}}, x:{grid:{display:false}} } }
   });
 
   $("list").innerHTML = sorted.slice(-8).reverse().map(r =>
-    `<li><div>${esc(r.chi)} <span>· ${fmt(r.data)}${r.nota ? " · "+esc(r.nota) : ""}</span></div><strong>${eur(r.importo)}</strong></li>`).join("")
-    || "<li><span>Ancora nessun inserimento</span></li>";
+    `<li><div>${esc(r.chi)} <small>· ${fmt(r.data)}${r.nota ? " · "+esc(r.nota) : ""}</small></div><b>${eur(r.importo)}</b></li>`).join("")
+    || "<li><small>Ancora nessun inserimento</small></li>";
+
+  const done = total >= CONFIG.GOAL && CONFIG.GOAL > 0;
+  $("replay").hidden = !done;
+  if (done && !shown) { shown = true; setTimeout(festa, 1200); }
 }
+
+// ===== FESTA: sakura + fuochi d’artificio =====
+const newPetal = init => ({x:Math.random()*innerWidth, y:init?-Math.random()*innerHeight:-20, r:6+Math.random()*8, vx:-.4+Math.random()*1.2, vy:1+Math.random()*1.6, a:Math.random()*6.3, va:(Math.random()-.5)*.06, s:Math.random()*6.3});
+function festa(){
+  const cv = $("fx"); cv.width = innerWidth; cv.height = innerHeight;
+  $("fest").classList.add("on");
+  petals = Array.from({length:70},()=>newPetal(true)); sparks = []; sparkT = 0; last = performance.now();
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+}
+function boom(){
+  const x = innerWidth*(.15+Math.random()*.7), y = innerHeight*(.1+Math.random()*.35);
+  const c = ["#ff2d55","#f8e2a6","#ffffff","#ff9ab3","#7fd1ff"][Math.floor(Math.random()*5)];
+  for (let i=0;i<48;i++){ const a=i/48*6.283, v=2+Math.random()*3; sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c}); }
+}
+function tick(t){
+  const cv = $("fx"), cx = cv.getContext("2d"), dt = Math.min((t-last)/16.7,3); last = t;
+  cx.clearRect(0,0,cv.width,cv.height);
+  sparkT -= dt; if (sparkT <= 0){ boom(); sparkT = 35+Math.random()*30; }
+  sparks = sparks.filter(p=>p.l>0);
+  sparks.forEach(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=.045*dt; p.vx*=.985; p.l-=.012*dt; cx.globalAlpha=Math.max(p.l,0); cx.fillStyle=p.c; cx.beginPath(); cx.arc(p.x,p.y,2.6,0,6.283); cx.fill(); });
+  cx.globalAlpha = 1;
+  petals.forEach((p,i)=>{
+    p.s+=.03*dt; p.x+=(p.vx+Math.sin(p.s)*.8)*dt; p.y+=p.vy*dt; p.a+=p.va*dt;
+    if (p.y > innerHeight+20) petals[i] = newPetal(false);
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.a); cx.fillStyle="#ffc1d3"; cx.strokeStyle="#3a2e33"; cx.lineWidth=1.5;
+    cx.beginPath(); cx.ellipse(0,0,p.r,p.r*.6,0,0,6.283); cx.fill(); cx.stroke(); cx.restore();
+  });
+  raf = requestAnimationFrame(tick);
+}
+$("fest").onclick = () => { $("fest").classList.remove("on"); cancelAnimationFrame(raf); };
+$("replay").onclick = festa;
 
 $("btn").onclick = async () => {
   const body = { data:$("data").value, importo:$("importo").value, chi:$("chi").value.trim(), nota:$("nota").value.trim(), pin:$("pin").value };
