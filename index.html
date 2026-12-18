@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giappone · I nostri risparmi</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#fff6f4;--card:#ffffff;--ink:#2b2226;--muted:#8a7a80;--red:#c8102e;--pink:#f6c3cd;--line:#f1e1e4}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1417;--card:#271d21;--ink:#f7ebef;--muted:#b9a1a9;--red:#ef4b66;--pink:#6b3a47;--line:#3a2a30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:20px 16px 48px}
+main{max-width:640px;margin:0 auto;display:grid;gap:16px}
+h1{margin:0;font-size:1.5rem;text-align:center}
+h1 small{display:block;color:var(--muted);font-weight:400;font-size:.9rem;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 6px 24px rgba(200,16,46,.07)}
+.hero{text-align:center}
+.ringbox{position:relative;width:200px;height:200px;margin:0 auto 8px}
+.ringbox svg{transform:rotate(-90deg)}
+.ringbox .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#total{font-size:1.9rem;font-weight:700;color:var(--red)}
+#goal{color:var(--muted);font-size:.9rem}
+#pct{font-size:.85rem;margin-top:2px}
+#ring{transition:stroke-dashoffset 1.2s ease}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.85rem}
+#info{margin-top:12px;color:var(--muted);font-size:.9rem}
+h2{margin:0 0 12px;font-size:1.05rem}
+.chartwrap{position:relative;height:260px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,button{font:inherit;border-radius:12px;border:1px solid var(--line);padding:11px 12px;background:var(--bg);color:var(--ink);width:100%}
+button{background:var(--red);color:#fff;border:0;font-weight:600;cursor:pointer;margin-top:10px}
+button:disabled{opacity:.6}
+.full{grid-column:1/-1}
+#msg{min-height:1.2em;margin-top:8px;font-size:.9rem;color:var(--muted);text-align:center}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+li:last-child{border:0}
+li span{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>🗾 Giappone<small id="sub">I nostri risparmi per il viaggio</small></h1>
+
+  <section class="card hero">
+    <div class="ringbox">
+      <svg width="200" height="200" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="80" fill="none" stroke="var(--pink)" stroke-width="18" opacity=".45"/>
+        <circle id="ring" cx="100" cy="100" r="80" fill="none" stroke="var(--red)" stroke-width="18" stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="502.65"/>
+      </svg>
+      <div class="c"><div id="total">€0</div><div id="goal">su €0</div><div id="pct">0%</div></div>
+    </div>
+    <div class="chips" id="who"></div>
+    <div id="info"></div>
+  </section>
+
+  <section class="card">
+    <h2>Come stiamo crescendo</h2>
+    <div class="chartwrap"><canvas id="chart"></canvas></div>
+  </section>
+
+  <section class="card">
+    <h2>Aggiungi un risparmio</h2>
+    <div class="row">
+      <input id="importo" type="number" inputmode="decimal" placeholder="Importo €" step="0.01">
+      <input id="chi" type="text" placeholder="Chi sei?">
+      <input id="data" type="date" class="full">
+      <input id="nota" type="text" placeholder="Nota (facoltativa)" class="full">
+      <input id="pin" type="password" placeholder="PIN" class="full">
+    </div>
+    <button id="btn">Aggiungi 🌸</button>
+    <div id="msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>Ultimi inserimenti</h2>
+    <ul id="list"></ul>
+  </section>
+</main>
+
+<script>
+// ====== DA MODIFICARE ======
+const CONFIG = {
+  API_URL: "https://script.google.com/macros/s/AKfycbxYHaFbgJ9o3U_Mvwwgk-0qdFBSlwetROlKk2I3b5TXRcpbSjuSEpOBwSGhTeHPbt4/exec",
+  GOAL: 6000,              // obiettivo in euro
+  TRIP_DATE: "2027-12-23"  // data di partenza (AAAA-MM-GG), oppure "" per nasconderla
+};
+// ===========================
+
+const $ = id => document.getElementById(id);
+const eur = n => Number(n).toLocaleString("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = d => new Date(d+"T00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"});
+let rows = [], chart;
+
+$("data").value = new Date().toISOString().slice(0,10);
+try { $("chi").value = localStorage.getItem("chi") || ""; $("pin").value = localStorage.getItem("pin") || ""; } catch(e){}
+
+async function load(){
+  try {
+    const r = await fetch(CONFIG.API_URL);
+    rows = await r.json();
+  } catch(e) { $("msg").textContent = "Non riesco a caricare i dati: controlla l’URL in CONFIG."; }
+  render();
+}
+
+function render(){
+  const total = rows.reduce((s,r)=>s+Number(r.importo),0);
+  const p = Math.min(total/CONFIG.GOAL,1);
+  $("total").textContent = eur(total);
+  $("goal").textContent = "su " + eur(CONFIG.GOAL);
+  $("pct").textContent = Math.round(p*100) + "% raggiunto";
+  $("ring").style.strokeDashoffset = 502.65*(1-p);
+
+  const by = {};
+  rows.forEach(r => by[r.chi||"?"] = (by[r.chi||"?"]||0) + Number(r.importo));
+  $("who").innerHTML = Object.entries(by).map(([k,v])=>`<span class="chip">${esc(k)} · ${eur(v)}</span>`).join("");
+
+  let info = "";
+  const left = Math.max(CONFIG.GOAL-total,0);
+  if (left === 0) info = "🎉 Obiettivo raggiunto! Si parte!";
+  else if (CONFIG.TRIP_DATE) {
+    const days = Math.ceil((new Date(CONFIG.TRIP_DATE+"T00:00")-new Date())/86400000);
+    if (days > 0) {
+      const months = Math.max(days/30.4,1);
+      info = `Mancano ${days} giorni e ${eur(left)} · circa ${eur(left/months)} al mese`;
+    } else info = `Mancano ${eur(left)}`;
+  } else info = `Mancano ${eur(left)}`;
+  $("info").textContent = info;
+
+  const sorted = [...rows].sort((a,b)=>a.data.localeCompare(b.data));
+  let acc = 0; const labels = [], vals = [];
+  sorted.forEach(r=>{ acc += Number(r.importo); labels.push(fmt(r.data)); vals.push(acc); });
+  const css = getComputedStyle(document.documentElement);
+  const red = css.getPropertyValue("--red").trim(), muted = css.getPropertyValue("--muted").trim(), line = css.getPropertyValue("--line").trim();
+  const g = $("chart").getContext("2d").createLinearGradient(0,0,0,260);
+  g.addColorStop(0, red+"66"); g.addColorStop(1, red+"05");
+  if (chart) chart.destroy();
+  chart = new Chart($("chart"), {
+    type:"line",
+    data:{ labels, datasets:[
+      { data:vals, borderColor:red, backgroundColor:g, fill:true, tension:.35, borderWidth:3, pointRadius:4, pointBackgroundColor:red },
+      { data:labels.map(()=>CONFIG.GOAL), borderColor:muted, borderDash:[6,6], borderWidth:1.5, pointRadius:0 }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>eur(c.parsed.y)}}},
+      scales:{ y:{min:0, suggestedMax:CONFIG.GOAL, ticks:{color:muted, callback:v=>"€"+v}, grid:{color:line}}, x:{ticks:{color:muted}, grid:{display:false}} } }
+  });
+
+  $("list").innerHTML = sorted.slice(-8).reverse().map(r =>
+    `<li><div>${esc(r.chi)} <span>· ${fmt(r.data)}${r.nota ? " · "+esc(r.nota) : ""}</span></div><strong>${eur(r.importo)}</strong></li>`).join("")
+    || "<li><span>Ancora nessun inserimento</span></li>";
+}
+
+$("btn").onclick = async () => {
+  const body = { data:$("data").value, importo:$("importo").value, chi:$("chi").value.trim(), nota:$("nota").value.trim(), pin:$("pin").value };
+  if (!body.importo || !body.chi || !body.data) { $("msg").textContent = "Compila importo, nome e data."; return; }
+  $("btn").disabled = true; $("msg").textContent = "Salvo…";
+  try {
+    const r = await fetch(CONFIG.API_URL, { method:"POST", body:JSON.stringify(body) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "Errore");
+    try { localStorage.setItem("chi", body.chi); localStorage.setItem("pin", body.pin); } catch(e){}
+    $("importo").value = ""; $("nota").value = "";
+    $("msg").textContent = "Salvato! 🌸";
+    await load();
+  } catch(e) { $("msg").textContent = "Errore: " + e.message; }
+  $("btn").disabled = false;
+};
+
+load();
+</script>
+</body>
+</html>
