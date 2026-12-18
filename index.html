@@ -60,6 +60,15 @@ li{display:flex;justify-content:space-between;gap:10px;align-items:center;border
 li small{color:#555;font-weight:500}
 li b{font-family:var(--bang);font-size:1.35rem;color:var(--red);letter-spacing:1px}
 footer{text-align:center;font-family:var(--bang);letter-spacing:2px;font-size:1.2rem}
+.lead{font-weight:800;text-align:center;margin-bottom:12px;font-size:.9rem}
+.rank{display:grid;gap:10px}
+.rk{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;background:var(--paper)}
+.rk.first{background:var(--yel);box-shadow:3px 3px 0 #efb9c4}
+.rk .m{font-size:1.7rem;text-align:center;font-family:var(--bang)}
+.rk small{color:#6b5a60;font-weight:500;margin-left:4px}
+.rk .bar{height:10px;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden;margin-top:6px}
+.rk .bar i{display:block;height:100%;background:var(--red)}
+.rk b{font-family:var(--bang);font-size:1.35rem;color:var(--red);letter-spacing:1px}
 /* FESTA */
 #fest{position:fixed;inset:0;z-index:100;display:none;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 100%,#5a3a6e,#241a3a 75%)}
 #fest.on{display:block}
@@ -121,6 +130,12 @@ footer{text-align:center;font-family:var(--bang);letter-spacing:2px;font-size:1.
 </section>
 
 <section class="panel">
+  <span class="tag">ランキング CLASSIFICA</span>
+  <div class="lead" id="lead"></div>
+  <div class="rank" id="rank"></div>
+</section>
+
+<section class="panel">
   <span class="tag">グラフ LA SALITA</span>
   <div class="chartwrap"><canvas id="chart"></canvas></div>
 </section>
@@ -162,8 +177,8 @@ footer{text-align:center;font-family:var(--bang);letter-spacing:2px;font-size:1.
 // ====== DA MODIFICARE ======
 const CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbxYHaFbgJ9o3U_Mvwwgk-0qdFBSlwetROlKk2I3b5TXRcpbSjuSEpOBwSGhTeHPbt4/exec",
-  GOAL: 6000,              // obiettivo in euro
-  TRIP_DATE: "2027-12-23", // data di partenza (AAAA-MM-GG), oppure "" per nasconderla
+  GOAL: 12000,              // obiettivo in euro
+  TRIP_DATE: "2028-12-23", // data di partenza (AAAA-MM-GG), oppure "" per nasconderla
   HERO_IMG: ""             // facoltativo: nome di una tua foto caricata su GitHub, es. "giappone.jpg"
 };
 // ===========================
@@ -171,7 +186,16 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 const eur = n => Number(n).toLocaleString("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = d => new Date(d+"T00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"});
+const fmt = d => { const x = new Date(d+"T00:00"); return isNaN(x) ? "—" : x.toLocaleDateString("it-IT",{day:"numeric",month:"short"}); };
+// accetta 2026-12-18, 18/12/2026, date complete di orario, ecc. e restituisce AAAA-MM-GG
+function normDate(v){
+  v = String(v ?? "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  let m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
+  if (m) return (m[3].length==2 ? "20"+m[3] : m[3]) + "-" + m[2].padStart(2,"0") + "-" + m[1].padStart(2,"0");
+  const d = new Date(v);
+  return isNaN(d) ? "" : d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
 let rows = [], chart, raf, petals = [], sparks = [], last = 0, sparkT = 0, shown = false;
 
 // forma a stella dei "burst" manga
@@ -185,7 +209,7 @@ try { $("chi").value = localStorage.getItem("chi") || ""; $("pin").value = local
 async function load(){
   try {
     const r = await fetch(CONFIG.API_URL);
-    rows = await r.json();
+    rows = (await r.json()).map(x => ({...x, chi:String(x.chi||"").trim(), data:normDate(x.data), importo:Number(String(x.importo).replace(",","."))||0}));
   } catch(e) { $("msg").textContent = "Non riesco a caricare i dati: controlla l’URL in CONFIG."; }
   render();
 }
@@ -211,6 +235,11 @@ function render(){
   const by = {};
   rows.forEach(r => by[r.chi||"?"] = (by[r.chi||"?"]||0) + Number(r.importo));
   $("who").innerHTML = Object.entries(by).map(([k,v])=>`<span class="chip">${esc(k)} · ${eur(v)}</span>`).join("");
+
+  const rank = Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  const top = rank.length ? rank[0][1] : 0, medals = ["🥇","🥈","🥉"];
+  $("rank").innerHTML = rank.map(([k,v],i)=>`<div class="rk${i===0?" first":""}"><div class="m">${medals[i]||(i+1)}</div><div><strong>${esc(k)}</strong><small>${total?Math.round(v/total*100):0}% del totale</small><div class="bar"><i style="width:${top?v/top*100:0}%"></i></div></div><b>${eur(v)}</b></div>`).join("") || "<small>Ancora nessun inserimento</small>";
+  $("lead").textContent = rank.length>1 ? (rank[0][1]>rank[1][1] ? `👑 ${rank[0][0]} è in testa, +${eur(rank[0][1]-rank[1][1])} su ${rank[1][0]}` : "Pareggio al primo posto! Chi rilancia?") : "";
 
   const left = Math.max(CONFIG.GOAL-total,0);
   let info = "";
